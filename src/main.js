@@ -12,7 +12,7 @@ import { createEffects } from './effects.js';
 import { createCreatures } from './creatures.js';
 import { loadModels, collectMaterials, instanceOf, placeholder } from './assets.js';
 
-const MODEL_NAMES = ['tugboat', 'fishing_boat', 'buoy', 'pier', 'rock_a', 'rock_b', 'rock_c', 'lighthouse', 'house_a', 'house_b',
+const MODEL_NAMES = ['tugboat', 'fishing_boat', 'buoy', 'pier', 'rock_a', 'rock_b', 'rock_c', 'lighthouse', 'house_a', 'house_b', 'house_villa',
   'viewing_platform', 'umbrella', 'kelp_rack', 'fish', 'turtle', 'jellyfish', 'dolphin', 'seagull', 'crab'];
 
 const errors = [];
