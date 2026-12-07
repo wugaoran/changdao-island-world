@@ -115,6 +115,7 @@ const houseDefs = [
   { ang: HARBOR_ANG + 0.62, back: 24, rot: 0.4, w: 11, d: 7.5 },
   { ang: HARBOR_ANG + 0.86, back: 42, rot: -0.3, w: 9.5, d: 7 },
   { ang: HARBOR_ANG - 0.55, back: 28, rot: 1.1, w: 12, d: 8 },
+  { ang: HARBOR_ANG + 0.35, back: 18, rot: 0.25, w: 13, d: 9 },
 ];
 export const HOUSES = houseDefs.map((h, i) => {
   const r = coastRadius(h.ang) - h.back;
