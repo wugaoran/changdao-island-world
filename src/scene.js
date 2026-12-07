@@ -72,8 +72,8 @@ export function createScene(models) {
   lampLight.position.set(lh.pos[0], lampY, lh.pos[1]);
   group.add(lampLight);
 
-  // ---- three stone houses facing the sea ----
-  const houseModels = ['house_a', 'house_b', 'house_a'];
+  // ---- stone houses and the seaview villa facing the sea ----
+  const houseModels = ['house_a', 'house_b', 'house_a', 'house_villa'];
   L.houses.forEach((h, i) => {
     const ang = Math.atan2(h.pos[1], h.pos[0]);
     place(houseModels[i], h.pos[0], heightAt(h.pos[0], h.pos[1]), h.pos[1], Math.PI / 2 - ang - h.rot * 0.5);
