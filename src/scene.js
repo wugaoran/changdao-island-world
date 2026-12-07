@@ -17,6 +17,40 @@ function rng(seed) {
   };
 }
 
+function addSkyGarden(root, roofY) {
+  const grass = new THREE.MeshStandardMaterial({ color: 0x5f9a4e, roughness: 0.95 });
+  const trunkMat = new THREE.MeshStandardMaterial({ color: 0x6b4a2f, roughness: 1 });
+  const leafMat = new THREE.MeshStandardMaterial({ color: 0x3f7a3a, roughness: 1 });
+  const potMat = new THREE.MeshStandardMaterial({ color: 0xb5763f, roughness: 0.9 });
+  const bushMat = new THREE.MeshStandardMaterial({ color: 0x4f9a45, roughness: 1 });
+  const woodMat = new THREE.MeshStandardMaterial({ color: 0xe6dfd2, roughness: 0.9 });
+  const deck = new THREE.Mesh(new THREE.BoxGeometry(4.0, 0.12, 4.8), grass);
+  deck.position.set(0, roofY + 0.06, 0); deck.castShadow = true; deck.receiveShadow = true; root.add(deck);
+  const tree = (x, z, h) => {
+    const g = new THREE.Group();
+    const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.16, h * 0.5, 6), trunkMat); tr.position.y = h * 0.25; g.add(tr);
+    const cr = new THREE.Mesh(new THREE.SphereGeometry(h * 0.36, 8, 6), leafMat); cr.position.y = h * 0.72; g.add(cr);
+    g.position.set(x, roofY + 0.12, z);
+    g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    root.add(g);
+  };
+  tree(-1.2, -1.4, 1.6); tree(1.2, -1.0, 1.4); tree(-1.0, 1.4, 1.8); tree(1.2, 1.5, 1.5);
+  for (let i = 0; i < 4; i++) {
+    const a = i / 4 * Math.PI * 2;
+    const px = Math.cos(a) * 1.5, pz = Math.sin(a) * 1.9;
+    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.16, 0.36, 8), potMat); pot.position.set(px, roofY + 0.3, pz); pot.castShadow = true; root.add(pot);
+    const bush = new THREE.Mesh(new THREE.SphereGeometry(0.3, 8, 6), bushMat); bush.position.set(px, roofY + 0.65, pz); bush.castShadow = true; root.add(bush);
+  }
+  const pergola = new THREE.Group();
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.6, 6), woodMat); post.position.set(sx * 1.2, roofY + 0.8, sz * 1.7); pergola.add(post);
+  }
+  for (const sz of [-1, 1]) {
+    const beam = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.09, 0.09), woodMat); beam.position.set(0, roofY + 1.6, sz * 1.7); pergola.add(beam);
+  }
+  pergola.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  root.add(pergola);
+}
 export function createScene(models) {
   const group = new THREE.Group();
   group.name = 'island';
@@ -38,6 +72,21 @@ export function createScene(models) {
     group.add(obj);
     placed.push({ name, x: +x.toFixed(2), y: +y.toFixed(2), z: +z.toFixed(2), rotY: +rotY.toFixed(3), scale: +scale.toFixed(2), placeholder: isPlaceholder });
     return obj;
+  }
+  function placeHouse(name, x, y, z, rotY) {
+    if (name !== 'house_villa') { place(name, x, y, z, rotY); return; }
+    const S = 7.2;
+    const wrapper = new THREE.Group();
+    wrapper.position.set(x, y, z); wrapper.rotation.set(0, rotY, 0);
+    const villa = instanceOf(models, 'house_villa');
+    if (villa) {
+      villa.scale.setScalar(S);
+      villa.position.y = 0.962 * S;
+      wrapper.add(villa);
+      addSkyGarden(wrapper, (0.962 + 0.949) * S);
+    }
+    group.add(wrapper);
+    placed.push({ name, x: +x.toFixed(2), y: +y.toFixed(2), z: +z.toFixed(2), rotY: +rotY.toFixed(3), scale: +S.toFixed(2), placeholder: !villa });
   }
   function float(obj, x, z, yaw, lift = 0) {
     floating.push({ obj, x, z, yaw, lift, ph: R() * 6.28 });
@@ -76,7 +125,7 @@ export function createScene(models) {
   const houseModels = ['house_a', 'house_b', 'house_a', 'house_villa'];
   L.houses.forEach((h, i) => {
     const ang = Math.atan2(h.pos[1], h.pos[0]);
-    place(houseModels[i], h.pos[0], heightAt(h.pos[0], h.pos[1]), h.pos[1], Math.PI / 2 - ang - h.rot * 0.5);
+    placeHouse(houseModels[i], h.pos[0], heightAt(h.pos[0], h.pos[1]), h.pos[1], Math.PI / 2 - ang - h.rot * 0.5);
   });
 
   // ---- viewing platform on the lighthouse ridge ----
