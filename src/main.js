@@ -84,6 +84,8 @@ async function boot() {
   // ---------------- state ----------------
   let simTime = 0, hour = TIME.startHour, autoTime = TIME.auto, frames = 0, fps = 0, fpsAcc = 0, fpsN = 0;
   const keys = new Set();
+  const touchKeys = new Set();
+  const down = (code) => keys.has(code) || touchKeys.has(code);
   const input = { throttle: 0, steer: 0 };
   const override = { throttle: null, steer: null };
   let viewOverride = null;
@@ -91,10 +93,10 @@ async function boot() {
 
   function readInput() {
     let thr = 0, st = 0;
-    if (keys.has('KeyW') || keys.has('ArrowUp')) thr += 1;
-    if (keys.has('KeyS') || keys.has('ArrowDown')) thr -= 1;
-    if (keys.has('KeyA') || keys.has('ArrowLeft')) st -= 1;
-    if (keys.has('KeyD') || keys.has('ArrowRight')) st += 1;
+    if (down('KeyW') || down('ArrowUp')) thr += 1;
+    if (down('KeyS') || down('ArrowDown')) thr -= 1;
+    if (down('KeyA') || down('ArrowLeft')) st -= 1;
+    if (down('KeyD') || down('ArrowRight')) st += 1;
     input.throttle = override.throttle !== null ? override.throttle : thr;
     input.steer = override.steer !== null ? override.steer : st;
   }
@@ -201,7 +203,27 @@ async function boot() {
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
   });
   window.addEventListener('keyup', (e) => keys.delete(e.code));
-  window.addEventListener('blur', () => keys.clear());
+  window.addEventListener('blur', () => { keys.clear(); touchKeys.clear(); });
+  // ---------------- touch driving controls (hold to steer, tap to cycle camera) ----------------
+  if (location.search.includes('touch')) document.body.classList.add('touch-force');
+  const bindHold = (id, code) => {
+    const el = $(id);
+    if (!el) return;
+    const press = (e) => { e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch {} touchKeys.add(code); el.classList.add('held'); };
+    const release = (e) => { e.preventDefault(); touchKeys.delete(code); el.classList.remove('held'); };
+    el.addEventListener('pointerdown', press);
+    el.addEventListener('pointerup', release);
+    el.addEventListener('pointercancel', release);
+    el.addEventListener('lostpointercapture', release);
+    el.addEventListener('contextmenu', (e) => e.preventDefault());
+  };
+  bindHold('touchFwd', 'KeyW');
+  bindHold('touchBack', 'KeyS');
+  bindHold('touchLeft', 'KeyA');
+  bindHold('touchRight', 'KeyD');
+  const camBtn = $('touchCam');
+  if (camBtn) camBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); rig.cycle(); syncHud(); });
+
   let dragging = false, lx = 0, ly = 0;
   canvas.addEventListener('pointerdown', (e) => { dragging = true; lx = e.clientX; ly = e.clientY; canvas.setPointerCapture(e.pointerId); });
   canvas.addEventListener('pointermove', (e) => { if (!dragging) return; rig.drag(e.clientX - lx, e.clientY - ly); lx = e.clientX; ly = e.clientY; });
