@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>长岛民宿 · 海岛航行</title>
+<style>
+  :root { --ink: #1d2a2a; --paper: rgba(244, 247, 242, 0.82); --line: rgba(29, 42, 42, 0.16); --accent: #dd6539; --warm: #ffc76a; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #67837f; color: var(--ink);
+    font: 14px/1.5 "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif; }
+  #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  #view:active { cursor: grabbing; }
+  #hud { position: fixed; inset: 0; pointer-events: none; }
+  #hud > * { pointer-events: auto; }
+  body.nohud #hud > *:not(#loading) { display: none; }
+  body.photo #brand, body.photo #panel, body.photo #help, body.photo #stats, body.photo #warn { display: none; }
+  #brand { position: absolute; left: 22px; top: 18px; color: #f4f7f2; text-shadow: 0 1px 10px rgba(0, 0, 0, 0.45); }
+  #brand b { display: block; font-size: 22px; letter-spacing: 0.14em; font-weight: 600; }
+  #brand span { font-size: 12px; letter-spacing: 0.22em; opacity: 0.86; }
+  #panel { position: absolute; right: 18px; top: 18px; width: 232px; padding: 14px 14px 12px; background: var(--paper);
+    border: 1px solid var(--line); border-radius: 10px; backdrop-filter: blur(6px); }
+  #panel label { display: flex; align-items: center; gap: 8px; font-size: 12px; margin-bottom: 8px; }
+  #panel input[type=range] { flex: 1; accent-color: var(--accent); }
+  #clock { font-size: 20px; font-variant-numeric: tabular-nums; letter-spacing: 0.04em; margin: 2px 0 10px; }
+  #cams { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+  button { font: inherit; font-size: 12px; padding: 6px 0; border: 1px solid var(--line); border-radius: 6px;
+    background: rgba(255, 255, 255, 0.55); color: var(--ink); cursor: pointer; }
+  button:hover { background: #fff; }
+  button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  #reset { width: 100%; }
+  #help { position: absolute; left: 22px; bottom: 16px; max-width: 62vw; font-size: 12px; color: #f4f7f2;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55); letter-spacing: 0.04em; }
+  #stats { position: absolute; right: 18px; bottom: 16px; font-size: 12px; color: #f4f7f2;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55); font-variant-numeric: tabular-nums; }
+  #warn { position: absolute; left: 50%; top: 16px; transform: translateX(-50%); display: none; padding: 6px 12px;
+    background: rgba(29, 42, 42, 0.78); color: var(--warm); border-radius: 6px; font-size: 12px; }
+  #loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: #67837f; color: #f4f7f2; font-size: 15px; letter-spacing: 0.3em; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "./node_modules/three/build/three.module.js", "three/addons/": "./node_modules/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="hud">
+  <div id="brand"><b>长岛民宿</b><span>胶东红瓦石屋 · 码头 · 灯塔</span></div>
+  <div id="panel">
+    <div id="clock">09:00 · 白天</div>
+    <label>时间 <input id="time" type="range" min="0" max="24" step="0.1" value="9"></label>
+    <label><input id="auto" type="checkbox" checked> 昼夜流转（一天 5 分钟）</label>
+    <div id="cams"></div>
+    <button id="reset">回到泊位</button>
+  </div>
+  <div id="warn"></div>
+  <div id="help">W / S 前进、倒车 · A / D 转向 · 拖拽环视 · 滚轮缩放 · C 切换视角 · T 暂停时间 · [ ] 调时间 · R 复位 · H 隐藏界面 · P 拍照模式</div>
+  <div id="stats"></div>
+  <div id="loading">正在生成海岛…</div>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
